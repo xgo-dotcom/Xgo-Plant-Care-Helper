@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070d18%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2726%27%20fill%3D%27none%27%20stroke%3D%27%2322d3ee%27%20stroke-width%3D%273%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2742%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2730%27%20font-weight%3D%27bold%27%20fill%3D%27%23facc15%27%20text-anchor%3D%27middle%27%3EX%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Plant Care Helper — v1000.0</title>
+<meta name="description" content="Educational plant care helper: watering, sunlight, soil, common problems, and a manual plant log with reminders saved on your device.">
+<style>
+*{box-sizing:border-box}
+:root{--accent:#4ade80;--accent2:#22d3ee;--bg:#04120b;--panel:#0a2014;--panel2:#0d2b1a;--line:#1e4d31;--text:#ecfdf3;--muted:#a7c9b2;--bad:#fb7185;--warn:#fbbf24;--good:#34d399}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{padding-left:68px;background:radial-gradient(900px 500px at 80% -10%,rgba(74,222,128,.16),transparent 60%),radial-gradient(700px 420px at 0% 10%,rgba(34,211,238,.10),transparent 60%),var(--bg);
+font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15.5px;font-weight:500;line-height:1.55;letter-spacing:.015em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+p,li,label,small{line-height:1.55}
+h1,h2,h3{letter-spacing:.04em;line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(26px,5.5vw,40px);font-weight:800;margin:0 0 6px;text-transform:uppercase;background:linear-gradient(92deg,#fff 8%,#bbf7d0 38%,var(--accent) 62%,#fbbf24 105%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 12px rgba(74,222,128,.35))}
+h2{font-size:clamp(20px,4vw,27px);font-weight:750;margin:0 0 10px;text-shadow:0 2px 14px rgba(74,222,128,.25)}
+h3{font-size:17.5px;font-weight:700;margin:14px 0 8px}
+button,input,select,textarea{font-family:inherit;font-size:16px;line-height:1.45}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* left spacey 3D icon rail (same style family as Xgo SpaceX Live Watch) */
+nav.rail{position:fixed;left:0;top:0;width:60px;height:100dvh;background:#061a10;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:10px 6px;overflow-y:auto;scrollbar-width:thin;z-index:10;perspective:520px}
+nav.rail button{position:relative;min-height:52px;transform-style:preserve-3d;border:1px solid rgba(167,139,250,.55);border-radius:10px;padding:8px 2px;cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.03em;line-height:1.3;color:#f8fbff;text-shadow:0 1px 3px rgba(0,0,10,.9);display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 16%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 64% 78%,#bbf7d0 50%,transparent 51%),radial-gradient(1px 1px at 30% 84%,#fff 50%,transparent 51%),radial-gradient(ellipse 90% 70% at 15% 0%,rgba(168,85,247,.42),transparent 60%),radial-gradient(ellipse 90% 75% at 100% 100%,rgba(74,222,128,.34),transparent 62%),radial-gradient(ellipse 80% 60% at 85% 10%,rgba(34,211,238,.34),transparent 60%),linear-gradient(150deg,#1b1145 0%,#0b2e1e 45%,#03150c 100%);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(2,6,20,.9),inset 0 0 14px rgba(74,222,128,.30),0 3px 0 rgba(2,6,18,.95),0 7px 14px rgba(0,0,0,.5),0 0 10px rgba(74,222,128,.30);
+transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s ease;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+nav.rail button:nth-child(2){animation-delay:.04s}nav.rail button:nth-child(3){animation-delay:.08s}nav.rail button:nth-child(4){animation-delay:.12s}nav.rail button:nth-child(5){animation-delay:.16s}nav.rail button:nth-child(6){animation-delay:.2s}nav.rail button:nth-child(7){animation-delay:.24s}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) translateZ(-35px) rotateX(-58deg) scale(.78)}60%{opacity:1;transform:translateY(-4px) translateZ(26px) rotateX(9deg) rotateY(-6deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button .ic{font-size:22px;line-height:1;transform:translateZ(18px);filter:drop-shadow(0 0 6px rgba(134,239,172,.85)) drop-shadow(0 3px 3px rgba(0,0,0,.65))}
+@media(hover:hover) and (pointer:fine){nav.rail button:hover{transform:translateY(-3px) translateZ(24px) rotateX(7deg) rotateY(-7deg) scale(1.06);border-color:rgba(134,239,172,.9)}}
+nav.rail button:active{transform:translateY(2px) scale(.96);transition-duration:.07s}
+nav.rail button.on{color:#fff;border-color:#86efac;transform:translateY(-2px) translateZ(18px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 20px rgba(74,222,128,.45),0 5px 0 rgba(2,6,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 24px rgba(134,239,172,.70),0 0 42px rgba(168,85,247,.45)}
+nav.rail button.on::after{content:"";position:absolute;inset:3px -3px;border:1.5px solid rgba(134,239,172,.85);border-radius:50%;transform:rotate(-16deg) scaleY(.62);pointer-events:none;z-index:3;background:radial-gradient(circle 4px at 88% 18%,#fde68a 0 55%,transparent 72%);box-shadow:0 0 10px rgba(134,239,172,.8);animation:orbitRing 3.2s ease-in-out infinite}
+nav.rail button.on::before{content:"✦";position:absolute;top:1px;right:4px;font-size:9px;color:#fde68a;text-shadow:0 0 6px #f59e0b;pointer-events:none;z-index:3;animation:starTwinkle 1.8s ease-in-out infinite}
+@keyframes orbitRing{0%,100%{transform:rotate(-16deg) scaleY(.62);opacity:.85}50%{transform:rotate(-11deg) scaleY(.68);opacity:1}}
+@keyframes starTwinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+header.top{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:radial-gradient(520px 220px at 88% -30%,rgba(251,191,36,.26),transparent 62%),radial-gradient(640px 300px at 8% -20%,rgba(74,222,128,.28),transparent 60%),linear-gradient(160deg,#0d2b1a,var(--panel));box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(220,252,231,.28),0 0 34px rgba(74,222,128,.14)}
+/* big transparent 3D watermark behind the title */
+.brand{display:block;position:relative;isolation:isolate;min-height:clamp(230px,54vw,350px);perspective:900px;perspective-origin:50% 38%}
+.brand::before{content:"";position:absolute;z-index:0;left:50%;top:6%;width:clamp(270px,74vw,420px);aspect-ratio:1;transform:translateX(-50%) rotateX(58deg);border-radius:50%;background:radial-gradient(ellipse at center,rgba(74,222,128,.34),rgba(168,85,247,.14) 45%,transparent 70%);filter:blur(10px);pointer-events:none;animation:wmGlow 7s ease-in-out infinite alternate}
+.brand::after{content:"";position:absolute;z-index:0;left:50%;top:-2%;width:clamp(290px,80vw,450px);aspect-ratio:1;transform:translateX(-50%) rotateX(64deg) rotateZ(-14deg);border:2px solid rgba(134,239,172,.38);border-top-color:rgba(251,191,36,.55);border-radius:50%;box-shadow:0 0 26px rgba(74,222,128,.35),inset 0 0 26px rgba(74,222,128,.18);pointer-events:none;animation:wmRing 11s ease-in-out infinite alternate}
+.brand .logo{position:absolute;z-index:0;left:50%;top:-14px;width:clamp(250px,68vw,390px);height:clamp(250px,68vw,390px);max-width:92%;opacity:.30;pointer-events:none;transform-style:preserve-3d;will-change:transform,filter;filter:saturate(1.3) brightness(1.12) drop-shadow(0 26px 28px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(74,222,128,.5));-webkit-mask-image:radial-gradient(circle,#000 54%,rgba(0,0,0,.76) 69%,transparent 81%);mask-image:radial-gradient(circle,#000 54%,rgba(0,0,0,.76) 69%,transparent 81%);animation:wmFloat3d 8s ease-in-out infinite}
+@keyframes wmFloat3d{0%,100%{transform:translateX(-50%) translateY(0) rotateX(10deg) rotateY(-13deg) rotateZ(-2deg) scale(1)}33%{transform:translateX(-52%) translateY(-13px) rotateX(4deg) rotateY(9deg) rotateZ(1.5deg) scale(1.035)}66%{transform:translateX(-48%) translateY(7px) rotateX(15deg) rotateY(14deg) rotateZ(3deg) scale(.985)}}
+@keyframes wmGlow{from{opacity:.55}to{opacity:1}}
+@keyframes wmRing{from{transform:translateX(-50%) rotateX(64deg) rotateZ(-18deg)}to{transform:translateX(-50%) rotateX(58deg) rotateZ(-8deg)}}
+.brand>div{position:relative;z-index:2}
+.brand .sub{color:#dcfce7;text-shadow:0 1px 10px rgba(2,18,8,.95),0 0 22px rgba(2,18,8,.75);margin:0}
+@media(max-width:640px){body{font-size:15px}.brand{min-height:300px}.brand .logo{width:min(330px,86vw);height:min(330px,86vw);top:-8px;opacity:.27}}
+.badge{display:inline-block;border:1px solid var(--accent);color:#bbf7d0;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:8px 6px 0 0;position:relative;z-index:2}
+.badge.price{border-color:var(--warn);color:var(--warn)}
+.page{display:none}.page.on{display:block}
+.card{position:relative;background:linear-gradient(155deg,rgba(18,52,32,.96),rgba(6,24,14,.96) 58%);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 16px 36px rgba(0,0,0,.50),inset 0 1px 0 rgba(220,252,231,.20)}
+.card p,.card li{color:#e6f7ec}
+.honest{border:1px solid var(--warn);color:#fde68a;background:rgba(251,191,36,.08);border-radius:10px;padding:12px;line-height:1.5;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>*{min-width:0}
+button.act{background:linear-gradient(180deg,#86efac,var(--accent));color:#052e16;border:0;border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #15803d,0 8px 16px rgba(0,0,0,.4);min-height:48px}
+button.act:active{transform:translateY(2px);box-shadow:0 1px 0 #15803d}
+button.ghost{background:rgba(4,20,11,.6);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;min-height:48px;font-weight:700}
+button.ghost.on{border-color:var(--accent);color:#bbf7d0;box-shadow:0 0 14px rgba(74,222,128,.35)}
+button.danger{border-color:rgba(251,113,133,.6);color:#fecdd3}
+input[type=text],input[type=number],input[type=date],select{background:#03150c;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-height:48px}
+label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin:10px 0 4px}
+.muted{color:var(--muted);line-height:1.55}
+.detail{border:1px dashed rgba(134,239,172,.55);border-radius:12px;padding:14px;margin:12px 0;background:rgba(3,24,13,.75);line-height:1.6}
+.detail b{color:#bbf7d0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;min-width:0}
+.stat b{display:block;font-size:20px;color:var(--accent);overflow-wrap:anywhere}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+figure.diagram{margin:0 0 12px;border:1px solid rgba(134,239,172,.45);border-radius:16px;overflow:hidden;background:#061a10;box-shadow:0 18px 42px rgba(0,0,0,.5)}
+figure.diagram svg{display:block;width:100%;height:auto}
+figure.diagram figcaption{padding:10px 14px;color:#bbf7d0;font-size:13px;line-height:1.5;background:linear-gradient(90deg,rgba(21,101,52,.45),rgba(6,26,16,.96))}
+.svg-step{opacity:.55;transition:opacity .25s}
+.svg-step.on{opacity:1}
+.svg-step.on .halo{stroke:#fde68a;stroke-width:3}
+.bar{height:14px;background:#03150c;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .35s}
+.mixrow{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+ul.check{list-style:none;margin:0;padding:0}
+ul.check li{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+ul.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+ul.check li.done{opacity:.65}ul.check li.done span{text-decoration:line-through}
+ol.steps{line-height:1.7;padding-left:22px}
+.plantitem{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:linear-gradient(145deg,rgba(74,222,128,.10),rgba(6,26,16,.92))}
+.plantitem b{color:#dcfce7;font-size:17px}
+.pill{display:inline-block;font-size:11px;font-weight:800;border:1px solid var(--good);color:#86efac;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.pill.due{border-color:var(--warn);color:#fcd34d}.pill.over{border-color:var(--bad);color:#fda4af}
+.faq-panel{display:none}.faq-panel.on{display:block}
+footer{color:var(--muted);font-size:13px;line-height:1.6;padding:8px 2px}
+a{color:#7dd3fc;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){nav.rail button,.brand .logo,.brand::before,.brand::after{animation:none;transition:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+<button data-page="home" class="on"><span class="ic">🌿</span>Home</button>
+<button data-page="water"><span class="ic">💧</span>Water</button>
+<button data-page="sun"><span class="ic">☀️</span>Sun</button>
+<button data-page="soil"><span class="ic">🪴</span>Soil</button>
+<button data-page="problems"><span class="ic">🐛</span>Problems</button>
+<button data-page="log"><span class="ic">📓</span>My Plants</button>
+<button data-page="help"><span class="ic">❓</span>Help</button>
+</nav>
+<main>
+<header class="top">
+<div class="brand">
+<svg class="logo" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="wmLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><linearGradient id="wmPot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M100 108 C100 70 78 48 44 40 C48 78 70 100 100 108Z" fill="url(#wmLeaf)"/><path d="M100 108 C100 62 124 36 160 30 C158 72 134 100 100 108Z" fill="url(#wmLeaf)" opacity=".9"/><path d="M100 112 C96 78 104 48 122 26 C138 56 128 94 100 112Z" fill="#4ade80"/><path d="M100 108 L100 132" stroke="#166534" stroke-width="7" stroke-linecap="round"/><path d="M58 132 L142 132 L132 182 L68 182Z" fill="url(#wmPot)"/><rect x="50" y="122" width="100" height="16" rx="6" fill="#92400e"/></svg>
+<div>
+<h1>🌿 Xgo Plant Care Helper</h1>
+<p class="sub">Learn the basics — watering, sunlight, soil and common problems — then keep your own plant log and watering reminders on this device. Tap the picture steps, try the checkers, and add your plants.</p>
+</div></div>
+<span class="badge">v1000.0</span><span class="badge">Educational guide</span><span class="badge">Works offline</span><span class="badge price">A$20/month suggested</span>
+<section id="xgo-subscribe" aria-label="Subscribe with Stripe or PayPal" style="max-width:960px;margin:14px auto;padding:14px 16px;border:1px solid rgba(255,201,71,.55);border-radius:16px;background:rgba(10,22,40,.88);color:#eef6ff;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+<a href="https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00" target="_blank" rel="noopener noreferrer" data-xgo-payment-provider="stripe" title="Subscribe safely on Stripe — A$20/month" style="flex:1 1 220px;max-width:360px;padding:13px 16px;border:0;border-radius:12px;background:#635bff;color:#fff;font-weight:800;cursor:pointer;opacity:1;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;box-sizing:border-box">💳 Subscribe with Stripe — A$20/month</a>
+<button type="button" disabled aria-disabled="true" data-xgo-payment-provider="paypal" title="PayPal subscription checkout is being set up" style="flex:1 1 220px;max-width:360px;padding:13px 16px;border:0;border-radius:12px;background:#ffc439;color:#111;font-weight:800;cursor:not-allowed;opacity:.75">🅿️ Subscribe with PayPal — A$20/month</button>
+</div>
+<p style="margin:10px 0 0;font-size:13px;line-height:1.45;color:#cfe3ff">Subscription only — software package + app included in the A$20/month subscription. Stripe checkout is live — tap Subscribe with Stripe to pay safely on Stripe. PayPal checkout is still being set up, so that button is not live yet and takes no payment. Pay only on Stripe checkout (or PayPal once live) — never by bank transfer, gift card or code — and cancel any time with Stripe or PayPal. No card details are entered in this app.</p>
+</section>
+</header>
+
+<div class="honest"><b>Honest limits:</b> This is a <b>general educational guide, not expert diagnosis</b>. It cannot see your plant, identify species or pests from a photo, test your soil, or know your home&rsquo;s light and temperature. Every plant and home is different — check the soil with your finger, change one thing at a time, and ask a local nursery or plant expert if a plant keeps declining, especially for valuable, edible or pet-sensitive plants.</div>
+
+<!-- HOME -->
+<section class="page on" id="page-home">
+<div class="card">
+<h2>🖼️ The 4-step care loop</h2>
+<p class="muted">Tap a step below — the labelled picture highlights it and explains what to do.</p>
+<figure class="diagram">
+<svg viewBox="0 0 640 360" role="img" aria-label="Labelled diagram of the four plant care steps: check soil, water slowly, give light, drain and observe">
+<defs><linearGradient id="leafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>
+<rect width="640" height="360" fill="#071d11"/>
+<!-- sun -->
+<g class="svg-step" id="svgStep3"><circle class="halo" cx="545" cy="62" r="34" fill="#fde68a" stroke="transparent"/><g stroke="#fbbf24" stroke-width="5" stroke-linecap="round"><path d="M545 8v14M545 102v14M491 62h14M585 62h14M507 24l10 10M573 90l10 10M583 24l-10 10M517 90l-10 10"/></g><path d="M500 110 L400 210 M545 118 L450 215" stroke="#fde68a" stroke-width="3" stroke-dasharray="7 7" opacity=".8"/><text x="545" y="145" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="700">3 · Light</text></g>
+<!-- watering can -->
+<g class="svg-step" id="svgStep2"><circle class="halo" cx="105" cy="95" r="58" fill="none" stroke="transparent"/><path d="M62 82 h72 l-8 48 H72Z" fill="#38bdf8"/><path d="M134 92 L178 70 l8 14 -44 24Z" fill="#0ea5e9"/><path d="M62 92 C38 92 34 118 58 124" fill="none" stroke="#38bdf8" stroke-width="8"/><g fill="#7dd3fc"><circle cx="190" cy="105" r="5"/><circle cx="205" cy="128" r="5"/><circle cx="188" cy="150" r="5"/><circle cx="215" cy="160" r="4"/></g><text x="105" y="168" text-anchor="middle" fill="#7dd3fc" font-size="17" font-weight="700">2 · Water slowly</text></g>
+<!-- plant -->
+<g><path d="M320 238 C320 180 288 150 240 138 C248 190 280 224 320 238Z" fill="url(#leafG)"/><path d="M320 238 C320 168 352 132 402 124 C398 182 364 222 320 238Z" fill="url(#leafG)" opacity=".92"/><path d="M320 240 C314 192 326 152 350 126 C368 168 354 216 320 240Z" fill="#4ade80"/><path d="M320 238 L320 268" stroke="#166534" stroke-width="8" stroke-linecap="round"/></g>
+<!-- soil + finger check -->
+<g class="svg-step" id="svgStep1"><circle class="halo" cx="320" cy="272" r="62" fill="none" stroke="transparent"/><ellipse cx="320" cy="272" rx="72" ry="16" fill="#5b3a1e"/><g fill="#8a5a2b"><circle cx="285" cy="268" r="5"/><circle cx="320" cy="276" r="5"/><circle cx="352" cy="267" r="5"/></g><path d="M252 205 q10 42 34 58" fill="none" stroke="#fcd9b8" stroke-width="14" stroke-linecap="round"/><text x="150" y="255" text-anchor="middle" fill="#fcd9b8" font-size="17" font-weight="700">1 · Check soil</text><text x="150" y="277" text-anchor="middle" fill="#a7c9b2" font-size="13">finger 2–3 cm deep</text></g>
+<!-- pot + drainage -->
+<g class="svg-step" id="svgStep4"><circle class="halo" cx="320" cy="312" r="52" fill="none" stroke="transparent"/><path d="M262 272 h116 l-12 62 H274Z" fill="#b45309"/><rect x="252" y="260" width="136" height="18" rx="7" fill="#92400e"/><path d="M320 334 v10" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/><ellipse cx="320" cy="350" rx="58" ry="7" fill="#164e63"/><text x="500" y="300" text-anchor="middle" fill="#86efac" font-size="17" font-weight="700">4 · Drain &amp; observe</text><text x="500" y="322" text-anchor="middle" fill="#a7c9b2" font-size="13">empty the saucer</text></g>
+</svg>
+<figcaption><b>Labelled picture diagram:</b> 1 Check soil · 2 Water slowly · 3 Light · 4 Drain &amp; observe. Repeat the loop — most houseplants do best with steady, gentle care, not big swings.</figcaption>
+</figure>
+<div class="row" role="group" aria-label="Care steps">
+<button class="ghost on" data-step="1">1 · Check soil</button>
+<button class="ghost" data-step="2">2 · Water slowly</button>
+<button class="ghost" data-step="3">3 · Light</button>
+<button class="ghost" data-step="4">4 · Drain &amp; observe</button>
+</div>
+<div class="detail" id="stepDetail" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h2>🌱 Pick a plant type</h2>
+<p class="muted">General starting points only — varieties differ, so always confirm with the label that came with your plant.</p>
+<div class="row" role="group" aria-label="Plant types">
+<button class="ghost on" data-plant="leafy">Leafy houseplant</button>
+<button class="ghost" data-plant="succulent">Succulent / cactus</button>
+<button class="ghost" data-plant="herb">Herb</button>
+<button class="ghost" data-plant="fern">Fern</button>
+<button class="ghost" data-plant="snake">Snake plant</button>
+</div>
+<div class="detail" id="plantDetail" aria-live="polite"></div>
+<div class="stats">
+<div class="stat"><b id="statPlants">0</b><span>Plants logged</span></div>
+<div class="stat"><b id="statDue">0</b><span>Due / overdue</span></div>
+<div class="stat"><b>4</b><span>Care steps</span></div>
+<div class="stat"><b>100%</b><span>On-device log</span></div>
+</div>
+</div>
+</section>
+
+<!-- WATER -->
+<section class="page" id="page-water">
+<div class="card">
+<h2>💧 Watering — check before you pour</h2>
+<p>Most houseplants are harmed more by watering on a fixed schedule than by waiting a day. Push a finger <b>2–3 cm</b> into the soil (deeper for big pots), then tap what you feel:</p>
+<div class="row" role="group" aria-label="Soil feel">
+<button class="ghost" data-moist="dry">Dry &amp; crumbly</button>
+<button class="ghost on" data-moist="moist">Slightly moist</button>
+<button class="ghost" data-moist="wet">Wet / soggy</button>
+</div>
+<div class="detail" id="moistDetail" aria-live="polite"></div>
+<ol class="steps">
+<li>Water <b>slowly</b> over the whole surface so it soaks in, not down one crack.</li>
+<li>Keep going until a little water runs from the <b>drainage holes</b> (for most leafy plants).</li>
+<li>Wait 10–15 minutes, then <b>empty the saucer</b> — roots sitting in water can rot.</li>
+<li>Note the date in <b>My Plants</b> so your reminder stays honest.</li>
+</ol>
+</div>
+<div class="card">
+<h2>🧮 Rough water amount estimator</h2>
+<p class="muted">A starting estimate only. Soil, season, pot material and plant size change the real amount — the finger check above always wins.</p>
+<label for="potSize">Pot diameter (cm)</label>
+<input type="number" id="potSize" min="5" max="60" step="1" value="15" inputmode="numeric">
+<label for="thirst">Plant thirst</label>
+<select id="thirst">
+<option value="low">Low — succulent / snake plant</option>
+<option value="medium" selected>Medium — leafy houseplant</option>
+<option value="high">High — herb / fern in growth</option>
+</select>
+<div class="row" style="margin-top:12px"><button class="act" id="calcBtn">Estimate amount</button></div>
+<div class="detail" id="calcOut" aria-live="polite">Tap <b>Estimate amount</b> to see a rough range in millilitres.</div>
+</div>
+</section>
+
+<!-- SUN -->
+<section class="page" id="page-sun">
+<div class="card">
+<h2>☀️ Sunlight — bright, but gentle</h2>
+<p>Tap the light your plant gets now for general guidance. &ldquo;Bright indirect&rdquo; means near a bright window, but the sun&rsquo;s rays are not hitting the leaves for hours.</p>
+<div class="row" role="group" aria-label="Light level">
+<button class="ghost on" data-light="bright">Bright indirect</button>
+<button class="ghost" data-light="direct">Direct sun</button>
+<button class="ghost" data-light="medium">Medium / a few metres back</button>
+<button class="ghost" data-light="low">Low / dim corner</button>
+</div>
+<div class="detail" id="lightDetail" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>🧭 Simple light habits</h2>
+<ul class="check" id="lightCheck">
+<li><input type="checkbox" class="light-check" id="lc1"><span><label for="lc1" style="display:inline;color:inherit;font-size:inherit;margin:0">Rotate the pot a quarter turn each week so growth stays even.</label></span></li>
+<li><input type="checkbox" class="light-check" id="lc2"><span><label for="lc2" style="display:inline;color:inherit;font-size:inherit;margin:0">Move a plant closer to light gradually over a week, not in one jump.</label></span></li>
+<li><input type="checkbox" class="light-check" id="lc3"><span><label for="lc3" style="display:inline;color:inherit;font-size:inherit;margin:0">Wipe dusty leaves gently — dust blocks light.</label></span></li>
+<li><input type="checkbox" class="light-check" id="lc4"><span><label for="lc4" style="display:inline;color:inherit;font-size:inherit;margin:0">Keep leaves off hot glass and away from heaters / air-con vents.</label></span></li>
+</ul>
+<div class="bar" style="margin-top:10px"><i id="lightBar"></i></div>
+<p class="muted" id="lightRead">0 of 4 habits ticked.</p>
+<div class="row"><button class="ghost" id="lightReset">Reset habits</button></div>
+</div>
+</section>
+
+<!-- SOIL -->
+<section class="page" id="page-soil">
+<div class="card">
+<h2>🪴 Soil &amp; pots</h2>
+<p>Good soil holds some moisture <b>and</b> lets excess water and air through. Tap a plant type for a general mix idea (by volume):</p>
+<div class="row" role="group" aria-label="Soil mixes">
+<button class="ghost on" data-soil="leafy">Leafy</button>
+<button class="ghost" data-soil="succulent">Succulent</button>
+<button class="ghost" data-soil="herb">Herb</button>
+<button class="ghost" data-soil="fern">Fern</button>
+</div>
+<div class="detail" id="soilOut" aria-live="polite"></div>
+<p class="muted">Bagged mixes vary a lot. If water sits on top, or the mix stays soggy for many days, add more chunky material (bark / perlite) next repot. Repot when roots circle out of the holes or water runs straight through — usually to a pot only a few cm wider.</p>
+</div>
+<div class="card">
+<h2>✅ Drainage checklist</h2>
+<ul class="check" id="drainCheck">
+<li><input type="checkbox" class="drain-check" id="dc1"><span><label for="dc1" style="display:inline;color:inherit;font-size:inherit;margin:0">Pot has drainage holes (or a nursery pot inside a cover pot).</label></span></li>
+<li><input type="checkbox" class="drain-check" id="dc2"><span><label for="dc2" style="display:inline;color:inherit;font-size:inherit;margin:0">Saucer is emptied after watering.</label></span></li>
+<li><input type="checkbox" class="drain-check" id="dc3"><span><label for="dc3" style="display:inline;color:inherit;font-size:inherit;margin:0">Soil surface is not sealed hard — water soaks in evenly.</label></span></li>
+<li><input type="checkbox" class="drain-check" id="dc4"><span><label for="dc4" style="display:inline;color:inherit;font-size:inherit;margin:0">No sour / swampy smell from the soil.</label></span></li>
+</ul>
+<div class="bar" style="margin-top:10px"><i id="drainBar"></i></div>
+<p class="muted" id="drainRead">0 of 4 drainage checks ticked.</p>
+<div class="row"><button class="ghost" id="drainReset">Reset checklist</button></div>
+</div>
+</section>
+
+<!-- PROBLEMS -->
+<section class="page" id="page-problems">
+<div class="card">
+<h2>🐛 Common problems — gentle first steps</h2>
+<p>Tap what you see. These are <b>possible causes to check</b>, not a diagnosis — several problems can look alike.</p>
+<div class="row" role="group" aria-label="Symptoms">
+<button class="ghost on" data-symptom="yellow">Yellow leaves</button>
+<button class="ghost" data-symptom="brown">Brown tips / edges</button>
+<button class="ghost" data-symptom="droop">Drooping</button>
+<button class="ghost" data-symptom="spots">Spots on leaves</button>
+<button class="ghost" data-symptom="pests">Tiny insects / webbing</button>
+<button class="ghost" data-symptom="leggy">Leggy, stretched growth</button>
+</div>
+<div class="detail" id="symptomDetail" aria-live="polite"></div>
+<p class="muted">Change <b>one thing at a time</b> and give it 1–2 weeks. Take a dated photo each week so you can see if it is improving. If it spreads fast, smells rotten, or the plant is edible / near pets and children, get local expert advice before using any spray — and always follow label directions.</p>
+</div>
+</section>
+
+<!-- LOG -->
+<section class="page" id="page-log">
+<div class="card">
+<h2>📓 My Plants — log &amp; reminders</h2>
+<p class="muted">Manual log saved in <b>this browser on this device</b> (localStorage). No account, no cloud, and <b>no push notifications</b> — open the app to see what is due. Clearing browser data can erase the log, so use Copy log to keep a backup.</p>
+<label for="plantName">Plant name</label>
+<input type="text" id="plantName" placeholder="e.g. Kitchen monstera" maxlength="60" autocomplete="off">
+<label for="plantType">Type</label>
+<select id="plantType">
+<option>Leafy houseplant</option><option>Succulent / cactus</option><option>Herb</option><option>Fern</option><option>Snake plant</option><option>Other</option>
+</select>
+<label for="waterEvery">Remind me to check / water every (days)</label>
+<input type="number" id="waterEvery" min="1" max="90" step="1" value="7" inputmode="numeric">
+<label for="lastWatered">Last watered</label>
+<input type="date" id="lastWatered">
+<div class="row" style="margin-top:12px">
+<button class="act" id="addPlantBtn">➕ Add plant</button>
+<button class="ghost" id="copyLogBtn">📋 Copy log</button>
+<button class="ghost danger" id="clearLogBtn">Clear all</button>
+</div>
+<p class="muted" id="logMsg" aria-live="polite"></p>
+<p><b id="dueSummary">No plants logged yet.</b></p>
+<div id="logList"></div>
+</div>
+</section>
+
+<!-- HELP -->
+<section class="page" id="page-help">
+<div class="card">
+<h2>❓ Help</h2>
+<div class="row"><button class="ghost faq-btn" data-faq="faq1">How do reminders work?</button></div>
+<div class="detail faq-panel" id="faq1">Reminders are <b>manual and in-app only</b>. Add a plant in My Plants with how often to check it and when you last watered. The app works out the next due date on this device and labels it due or overdue when you open it. It cannot send notifications while closed.</div>
+<div class="row"><button class="ghost faq-btn" data-faq="faq2">Where is my log stored?</button></div>
+<div class="detail faq-panel" id="faq2">In your browser&rsquo;s localStorage under one key on this device. Nothing is uploaded. A different browser or phone will not see it, and clearing site data can delete it — use <b>Copy log</b> for a backup.</div>
+<div class="row"><button class="ghost faq-btn" data-faq="faq3">My plant is still unhappy — now what?</button></div>
+<div class="detail faq-panel" id="faq3">Re-check the basics in order: soil moisture, drainage, light, then pests under the leaves. Change one thing, wait 1–2 weeks, and compare dated photos. For a firm identification or treatment, take photos (whole plant, leaf top and underside, soil and pot) to a local nursery or plant expert.</div>
+<div class="row"><button class="ghost faq-btn" data-faq="faq4">Is this safe around kids and pets?</button></div>
+<div class="detail faq-panel" id="faq4">This guide does not identify toxic plants. Some houseplants are harmful if eaten — keep unknown plants out of reach and check the plant label or a trusted local source before placing one where children or pets can chew it.</div>
+<h3>Quick start</h3>
+<ol class="steps">
+<li>Home — learn the 4-step loop and pick your plant type.</li>
+<li>Water / Sun / Soil — use the checkers before changing anything.</li>
+<li>Problems — check possible causes, gently, one change at a time.</li>
+<li>My Plants — log each plant and mark it watered as you go.</li>
+</ol>
+</div>
+</section>
+
+<footer>Xgo Plant Care Helper v1000.0 · Educational general guide only — not expert diagnosis, species identification, or pest treatment advice. Your plant log stays in this browser on this device. Preview build — not published.</footer>
+</main>
+<script>
+"use strict";
+var LS_KEY="xgo-plant-care-v1000";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseISO(s){var p=String(s||"").split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d}
+function addDays(iso,n){var d=parseISO(iso);if(!d)return"";d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function daysUntil(iso){var d=parseISO(iso),t=parseISO(todayISO());if(!d||!t)return null;return Math.round((d-t)/86400000)}
+function dueInfo(p){var next=addDays(p.lastWatered,+p.every||7);var d=daysUntil(next);var state=d===null?"unknown":(d<0?"overdue":(d===0?"due":"ok"));return{next:next,days:d,state:state}}
+function estimateWaterMl(cm,thirst){cm=Math.max(5,Math.min(60,+cm||15));var base=Math.PI*Math.pow(cm/2,2)*1.6;var f=thirst==="low"?0.45:(thirst==="high"?1.35:1);var mid=base*f;return{low:Math.round(mid*0.75/10)*10,high:Math.round(mid*1.25/10)*10}}
+
+/* navigation */
+var railBtns=document.querySelectorAll("nav.rail button[data-page]");
+function showPage(name){railBtns.forEach(function(b){b.classList.toggle("on",b.dataset.page===name)});document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("on",p.id==="page-"+name)});window.scrollTo(0,0)}
+railBtns.forEach(function(b){b.addEventListener("click",function(){showPage(b.dataset.page)})});
+
+/* home: 4 steps */
+var STEPS={
+"1":"<b>1 · Check soil first.</b> Push a finger 2–3 cm into the soil. Dry and crumbly usually means it is time to water most leafy plants; cool and moist usually means wait. The calendar is only a reminder to check — the soil decides.",
+"2":"<b>2 · Water slowly.</b> Pour slowly over the whole surface so water soaks in evenly instead of running down one gap. For most leafy plants, continue until a little drains from the holes.",
+"3":"<b>3 · Give the right light.</b> Most houseplants like bright indirect light. Too little causes slow, stretched growth; harsh direct sun can scorch leaves that are not used to it. Move plants gradually.",
+"4":"<b>4 · Drain &amp; observe.</b> Empty the saucer after 10–15 minutes so roots do not sit in water. Then watch new growth over the next week or two — steady new leaves are a good sign."
+};
+function setStep(n){document.querySelectorAll("[data-step]").forEach(function(b){b.classList.toggle("on",b.dataset.step===String(n))});[1,2,3,4].forEach(function(i){var g=$("svgStep"+i);if(g)g.classList.toggle("on",i===+n)});$("stepDetail").innerHTML=STEPS[String(n)]}
+document.querySelectorAll("[data-step]").forEach(function(b){b.addEventListener("click",function(){setStep(b.dataset.step)})});
+setStep(1);
+
+/* home: plant types */
+var PLANTS={
+leafy:"<b>Leafy houseplant</b> (e.g. monstera, pothos, philodendron)<br>💧 Water when the top 2–3 cm is dry; soak and drain.<br>☀️ Bright indirect light; rotate weekly.<br>🪴 Chunky, free-draining mix. A good all-round starter group.",
+succulent:"<b>Succulent / cactus</b><br>💧 Water deeply but rarely — only when soil is fully dry, then drain well. In cool weather, even less.<br>☀️ The brightest spot you have; introduce strong sun gradually.<br>🪴 Very gritty, fast-draining mix. Soggy soil is the biggest risk.",
+herb:"<b>Herb</b> (e.g. basil, mint, parsley)<br>💧 Keep evenly moist, not soggy; herbs in small pots dry out fast.<br>☀️ As much light as possible — a sunny windowsill or outdoors in season.<br>🪴 Rich potting mix with drainage. Harvest little and often.",
+fern:"<b>Fern</b><br>💧 Keep consistently moist (not wet); do not let it dry out fully.<br>☀️ Medium to bright indirect light; no harsh midday sun.<br>🪴 Moisture-holding mix, plus humidity if your air is dry.",
+snake:"<b>Snake plant</b><br>💧 Very drought-tolerant: water only when soil is fully dry, sparingly in winter.<br>☀️ Tolerates low light but grows faster in bright indirect light.<br>🪴 Free-draining mix. Overwatering is the main danger."
+};
+function pickGroup(attr,detailId,map,key){document.querySelectorAll("[data-"+attr+"]").forEach(function(b){b.classList.toggle("on",b.dataset[attr]===key)});$(detailId).innerHTML=map[key]}
+document.querySelectorAll("[data-plant]").forEach(function(b){b.addEventListener("click",function(){pickGroup("plant","plantDetail",PLANTS,b.dataset.plant)})});
+pickGroup("plant","plantDetail",PLANTS,"leafy");
+
+/* water */
+var MOIST={
+dry:"<b>Dry &amp; crumbly:</b> For most leafy plants, herbs and ferns, water now — slowly, until a little drains out, then empty the saucer. For succulents and snake plants, fully dry is their normal trigger too, but water sparingly.",
+moist:"<b>Slightly moist:</b> Usually wait. Check again in a day or two. Watering moist soil on schedule is how roots end up sitting wet. Ferns and herbs are the exception — they like staying lightly moist.",
+wet:"<b>Wet / soggy:</b> Do not water. Empty any saucer, check drainage holes are clear, and let the top dry before watering again. If it stays soggy for many days or smells sour, the mix or pot drainage needs attention (see Soil)."
+};
+document.querySelectorAll("[data-moist]").forEach(function(b){b.addEventListener("click",function(){pickGroup("moist","moistDetail",MOIST,b.dataset.moist)})});
+pickGroup("moist","moistDetail",MOIST,"moist");
+$("calcBtn").addEventListener("click",function(){var cm=+$("potSize").value;var r=estimateWaterMl(cm,$("thirst").value);$("calcOut").innerHTML="<b>Rough estimate for a "+esc(Math.max(5,Math.min(60,cm||15)))+" cm pot:</b> about <b>"+r.low+"–"+r.high+" ml</b> per watering.<br>Pour slowly in two passes and stop when a little drains from the holes — that sign beats any number. Succulents need this far less often."});
+
+/* sun */
+var LIGHT={
+bright:"<b>Bright indirect:</b> Ideal for most leafy houseplants, ferns and snake plants. Growth should be steady and leaves a healthy colour. Rotate weekly for even shape.",
+direct:"<b>Direct sun:</b> Great for many succulents, cacti and herbs once used to it. Leafy plants moved suddenly into harsh sun can scorch — increase exposure over a week and watch for pale or crispy patches.",
+medium:"<b>Medium light:</b> Many plants cope, growing slower. If new growth stretches toward the window or leaves get smaller, move it closer to light gradually.",
+low:"<b>Low / dim:</b> Only a few tough plants tolerate this, and even they grow slowly. Expect leggy growth over time. Consider a brighter spot or a grow light used as its maker directs."
+};
+document.querySelectorAll("[data-light]").forEach(function(b){b.addEventListener("click",function(){pickGroup("light","lightDetail",LIGHT,b.dataset.light)})});
+pickGroup("light","lightDetail",LIGHT,"bright");
+
+function wireChecklist(cls,barId,readId,label,resetId){
+ function update(){var boxes=document.querySelectorAll("."+cls);var done=0;boxes.forEach(function(c){if(c.checked)done++;c.closest("li").classList.toggle("done",c.checked)});$(barId).style.width=(boxes.length?Math.round(done/boxes.length*100):0)+"%";$(readId).textContent=done+" of "+boxes.length+" "+label+(done===boxes.length?" — all done, nice work. 🌿":".")}
+ document.querySelectorAll("."+cls).forEach(function(c){c.addEventListener("change",update)});
+ $(resetId).addEventListener("click",function(){document.querySelectorAll("."+cls).forEach(function(c){c.checked=false});update()});
+ update();
+}
+wireChecklist("light-check","lightBar","lightRead","habits ticked","lightReset");
+wireChecklist("drain-check","drainBar","drainRead","drainage checks ticked","drainReset");
+
+/* soil */
+var SOILS={
+leafy:{title:"Leafy mix",parts:[["Potting mix",50],["Bark chunks",30],["Perlite / pumice",20]],note:"Chunky and airy, so roots get oxygen and excess water drains."},
+succulent:{title:"Succulent mix",parts:[["Potting mix",40],["Coarse sand / grit",30],["Perlite / pumice",30]],note:"Very fast draining. If it stays wet more than a few days, add more grit."},
+herb:{title:"Herb mix",parts:[["Rich potting mix",70],["Compost",20],["Perlite",10]],note:"Holds moisture and nutrients for fast growth, still with drainage holes."},
+fern:{title:"Fern mix",parts:[["Potting mix",60],["Peat / coco fibre",25],["Perlite",15]],note:"Holds even moisture without turning to mud; keep lightly moist."}
+};
+function setSoil(key){document.querySelectorAll("[data-soil]").forEach(function(b){b.classList.toggle("on",b.dataset.soil===key)});var s=SOILS[key];var h="<b>"+esc(s.title)+"</b> (by volume)";s.parts.forEach(function(p){h+='<div class="mixrow"><span>'+esc(p[0])+'</span><span>'+p[1]+'%</span></div><div class="bar"><i style="width:'+p[1]+'%"></i></div>'});h+="<p class='muted'>"+esc(s.note)+"</p>";$("soilOut").innerHTML=h}
+document.querySelectorAll("[data-soil]").forEach(function(b){b.addEventListener("click",function(){setSoil(b.dataset.soil)})});
+setSoil("leafy");
+
+/* problems */
+var SYMPTOMS={
+yellow:"<b>Yellow leaves — possible causes to check:</b> overwatering / soggy soil, underwatering, low light, or an old leaf dying naturally (one lower leaf at a time can be normal).<br><b>Gentle steps:</b> finger-check the soil, confirm drainage, move toward brighter indirect light gradually, and remove fully yellow leaves. If many leaves yellow fast, get local advice.",
+brown:"<b>Brown tips / edges — possible causes:</b> dry air, inconsistent watering, fertiliser build-up, or harsh sun.<br><b>Gentle steps:</b> water evenly (soak and drain), keep away from heaters, trim only the dead tip with clean scissors, and avoid feeding a stressed plant.",
+droop:"<b>Drooping — possible causes:</b> thirst (dry soil), or root trouble from staying wet (soggy soil), or a recent move / temperature shock.<br><b>Gentle steps:</b> check soil first — that tells you which direction. Water a dry plant slowly; let a soggy plant drain and dry. Give it a few days before judging.",
+spots:"<b>Spots on leaves — possible causes:</b> sun scorch, water sitting on leaves in sun, pests, or leaf disease.<br><b>Gentle steps:</b> check leaf undersides, improve airflow, water the soil not the leaves, and isolate the plant from others while you watch it. Spreading spots need expert identification.",
+pests:"<b>Tiny insects / webbing — possible causes:</b> common houseplant pests such as fungus gnats (soil), aphids, mealybugs or spider mites (leaves).<br><b>Gentle steps:</b> isolate the plant, wipe leaves with a damp cloth, let soil dry more between waterings for gnats, and identify the pest before any spray. Follow label directions exactly, away from kids and pets.",
+leggy:"<b>Leggy, stretched growth — possible cause:</b> not enough light; the plant is reaching for it.<br><b>Gentle steps:</b> move closer to bright indirect light gradually, rotate weekly, and prune stretched stems on suitable plants to encourage bushier growth."
+};
+document.querySelectorAll("[data-symptom]").forEach(function(b){b.addEventListener("click",function(){pickGroup("symptom","symptomDetail",SYMPTOMS,b.dataset.symptom)})});
+pickGroup("symptom","symptomDetail",SYMPTOMS,"yellow");
+
+/* log + reminders (localStorage, manual) */
+function loadLog(){try{var raw=localStorage.getItem(LS_KEY);var arr=raw?JSON.parse(raw):[];return Array.isArray(arr)?arr:[]}catch(e){return[]}}
+function saveLog(arr){try{localStorage.setItem(LS_KEY,JSON.stringify(arr));return true}catch(e){return false}}
+var plants=loadLog();
+function renderLog(){
+ var list=$("logList");var due=0;
+ var sorted=plants.map(function(p,i){return{p:p,i:i,d:dueInfo(p)}}).sort(function(a,b){return String(a.d.next).localeCompare(String(b.d.next))});
+ if(!sorted.length){list.innerHTML='<p class="muted">No plants yet — add your first one above. 🌿</p>'}
+ else{list.innerHTML=sorted.map(function(x){var p=x.p,d=x.d;if(d.state!=="ok")due++;
+   var pill=d.state==="overdue"?'<span class="pill over">Overdue by '+Math.abs(d.days)+'d</span>':(d.state==="due"?'<span class="pill due">Due today</span>':'<span class="pill">In '+d.days+'d</span>');
+   return '<div class="plantitem"><b>'+esc(p.name)+'</b>'+pill+'<br><span class="muted">'+esc(p.type)+' · check every '+esc(p.every)+' days<br>Last watered: '+esc(p.lastWatered)+' · Next check: <b>'+esc(d.next)+'</b></span><div class="row" style="margin-top:10px"><button class="act" data-watered="'+x.i+'">💧 Watered today</button><button class="ghost danger" data-del="'+x.i+'">Delete</button></div></div>'}).join("")}
+ $("dueSummary").textContent=!plants.length?"No plants logged yet.":(due?("⏰ "+due+" of "+plants.length+" plant(s) due or overdue — check the soil before watering."):"✅ All "+plants.length+" plant(s) are up to date.");
+ $("statPlants").textContent=plants.length;$("statDue").textContent=due;
+ list.querySelectorAll("[data-watered]").forEach(function(b){b.addEventListener("click",function(){var p=plants[+b.dataset.watered];if(p){p.lastWatered=todayISO();saveLog(plants);renderLog();$("logMsg").textContent="💧 Marked "+p.name+" watered today ("+todayISO()+"). Next check in "+p.every+" days."}})});
+ list.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){var p=plants[+b.dataset.del];plants.splice(+b.dataset.del,1);saveLog(plants);renderLog();$("logMsg").textContent="Deleted "+(p?p.name:"plant")+" from your log."})});
+}
+$("lastWatered").value=todayISO();
+$("addPlantBtn").addEventListener("click",function(){
+ var name=$("plantName").value.trim();var every=Math.max(1,Math.min(90,parseInt($("waterEvery").value,10)||7));var last=$("lastWatered").value||todayISO();
+ if(!name){$("logMsg").textContent="Please give your plant a name first.";$("plantName").focus();return}
+ if(!parseISO(last)){$("logMsg").textContent="Please pick a valid last-watered date.";return}
+ plants.push({name:name,type:$("plantType").value,every:every,lastWatered:last});
+ if(!saveLog(plants)){$("logMsg").textContent="⚠️ Could not save on this device (storage may be full or blocked). The plant shows for now but may not persist."}
+ else{$("logMsg").textContent="🌿 Added "+name+" — next check "+dueInfo(plants[plants.length-1]).next+"."}
+ $("plantName").value="";renderLog();
+});
+$("clearLogBtn").addEventListener("click",function(){if(!plants.length){$("logMsg").textContent="Your log is already empty.";return}plants=[];saveLog(plants);renderLog();$("logMsg").textContent="Cleared all plants from this device."});
+$("copyLogBtn").addEventListener("click",function(){
+ var text=!plants.length?"Xgo Plant Care Helper — no plants logged.":"Xgo Plant Care Helper log ("+todayISO()+")\n"+plants.map(function(p){var d=dueInfo(p);return "- "+p.name+" ("+p.type+") · every "+p.every+"d · last "+p.lastWatered+" · next "+d.next}).join("\n");
+ function done(ok){$("logMsg").textContent=ok?"📋 Log copied — paste it somewhere safe as a backup.":"Copy blocked by this preview. Your log text: "+text}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done(ok)}
+});
+renderLog();
+
+/* help FAQ */
+document.querySelectorAll(".faq-btn").forEach(function(b){b.addEventListener("click",function(){var panel=$(b.dataset.faq);var was=panel.classList.contains("on");document.querySelectorAll(".faq-panel").forEach(function(p){p.classList.remove("on")});document.querySelectorAll(".faq-btn").forEach(function(x){x.classList.remove("on")});if(!was){panel.classList.add("on");b.classList.add("on")}})});
+</script>
+</body>
+</html>
