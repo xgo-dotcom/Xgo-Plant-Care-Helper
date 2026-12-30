@@ -21,7 +21,7 @@ has("font-size:15.5px", "smaller clearer base font");
 has("A$20/month suggested", "suggested price badge");
 has("prefers-reduced-motion", "reduced motion respected");
 ok(!/https?:\/\//.test(html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""')), "no external resources except Stripe/PayPal subscription links (offline single file)");
-ok(!/<img/.test(html), "no external images");
+ok(!/<img(?![^>]+src="data:image\/)/.test(html), "no external images (v4 hero embedded)");
 
 /* pages + rail */
 ["home", "water", "sun", "soil", "problems", "log", "help"].forEach(p => {
